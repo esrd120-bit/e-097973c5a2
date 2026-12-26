@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ערב בעמק">
 <meta name="theme-color" content="#0f1720">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <title>ערב בעמק</title>
 <style>
 :root{
@@ -79,6 +79,25 @@ section{background:var(--card);border-radius:var(--r);padding:20px;min-width:0;t
 .fruit{transform:scale(0);transform-box:fill-box;transform-origin:50% 0;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
 .fruit.on{transform:scale(1)}
 
+/* objects, sync, settings */
+.house image{transition:opacity .9s,filter 1.2s}.house .on{opacity:0}.lit .on{opacity:1}.lit .off{opacity:0}
+.night .house .off{filter:brightness(.42) saturate(.7)}
+#sky-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.glass{position:relative;height:210px;width:170px;margin:auto}
+.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s}.glass img.on{opacity:1}
+.fruit{opacity:0}.fruit.on{opacity:1}
+#candles .flame{animation:flick 1.3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flick{from{transform:scale(.92,.9)}to{transform:scale(1.05,1.1)}}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:24px;width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#000a}
+dialog label{display:block;margin:14px 0 4px}
+dialog select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+dialog hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.week{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.week b{display:block;font-size:30px;font-weight:600}
+#best{margin:16px 0 0;padding:0 20px 0 0}
+#events{list-style:none;margin:0;padding:0}#events li{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}#events b{font-variant-numeric:tabular-nums;min-width:62px}
+[aria-pressed=true].ghost{background:var(--lamp);color:var(--lamp-ink)}
+
 /* sleep, mood, breath, grid */
 #dial{display:block;width:100%;max-width:280px;margin:auto;touch-action:none;cursor:grab}
 input[type=range]{width:100%;accent-color:var(--lamp);height:32px}
@@ -97,7 +116,7 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:32px}
 
 @media(max-width:900px){.c8,.c7,.c5,.c4{grid-column:span 12}}
 @media(max-width:560px){
-  #habits{grid-template-columns:repeat(2,1fr)}
+  #habits,.week{grid-template-columns:repeat(2,1fr)}
   .tasks{grid-template-columns:1fr}.tasks svg{max-width:210px;margin:auto}
   #scene{height:250px}.hello{top:16px;right:18px}.clock{top:84px;left:auto;right:18px;text-align:right}.clock b{font-size:24px}
 }
@@ -123,32 +142,25 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:32px}
       <path d="M0 270C140 215 250 180 400 215S640 270 780 225 1010 130 1180 165 1450 245 1600 205V430H0Z" fill="var(--hill1)"/>
       <path d="M0 315C200 265 350 290 540 305S900 260 1100 275 1430 320 1600 280V430H0Z" fill="var(--hill2)"/>
       <path d="M0 365C300 335 560 350 800 345S1300 335 1600 360V430H0Z" fill="var(--field)"/>
-      <g id="village"></g>
+      <g id="village"></g><g id="candles"></g>
       <path d="M0 415C400 385 700 405 1000 398S1400 395 1600 410V430H0Z" fill="#0005"/>
     </svg>
+    <canvas id="sky-fx" aria-hidden="true"></canvas>
     <div class="hello"><h1 id="hello"></h1><p id="lights"></p></div>
     <div class="clock"><b id="time"></b><span id="date"></span></div>
   </section>
 
-  <section class="c8"><div class="head"><h2>ההרגלים שלי</h2><button class="ghost" id="edit">עריכה</button></div><div id="habits"></div></section>
+  <section class="c8"><div class="head"><h2>ההרגלים שלי</h2><span class="row" style="margin:0"><button class="ghost" id="edit">עריכה</button><button class="ghost" id="open-set">הגדרות</button></span></div><div id="habits"></div></section>
 
   <section class="c4"><div class="head"><h2>מים</h2><span class="soft" id="cups"></span></div>
-    <svg id="glass" viewBox="0 0 160 200" aria-hidden="true">
-      <defs><clipPath id="in"><path d="M27 14H133L121 180Q120 188 112 188H48Q40 188 39 180Z"/></clipPath>
-      <linearGradient id="wg" x2="0" y2="1"><stop stop-color="#a5e3ef"/><stop offset="1" stop-color="#2f86a3"/></linearGradient></defs>
-      <g clip-path="url(#in)"><g id="fill"><path id="wave" d="M0 6Q20 -4 40 6T80 6T120 6T160 6T200 6T240 6V220H0Z" fill="url(#wg)"/></g></g>
-      <path d="M22 8H138L125 182Q124 194 112 194H48Q36 194 35 182Z" fill="#ffffff12" stroke="#ffffff90" stroke-width="3"/>
-      <path d="M38 24L47 170" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
-    </svg>
+    <div class="glass" id="glass" aria-hidden="true"></div>
     <div class="row"><button class="pill" id="drink">שתיתי כוס</button><button class="ghost" id="undrink" aria-label="להוריד כוס">−</button></div>
   </section>
 
   <section class="c7"><div class="head"><h2>משימות</h2><span class="soft" id="picked"></span></div>
     <div class="tasks"><div><ul id="list"></ul>
       <form id="add" class="row" style="flex-wrap:nowrap"><input class="text" id="new" maxlength="80" placeholder="מה צריך לעשות?" aria-label="משימה חדשה"><button class="pill">הוספה</button></form></div>
-      <svg viewBox="0 0 210 220" aria-hidden="true"><defs><radialGradient id="crown" cx=".35" cy=".3"><stop stop-color="#8db25f"/><stop offset="1" stop-color="#3d6236"/></radialGradient><radialGradient id="or" cx=".35" cy=".3"><stop stop-color="#ffc36b"/><stop offset="1" stop-color="#e06d0d"/></radialGradient></defs>
-        <ellipse cx="105" cy="210" rx="70" ry="7" fill="#0004"/><path d="M94 212Q101 170 96 130H114Q110 170 118 212Z" fill="#7a5238"/>
-        <g fill="url(#crown)"><circle cx="62" cy="100" r="42"/><circle cx="148" cy="100" r="42"/><circle cx="105" cy="118" r="44"/><circle cx="105" cy="60" r="50"/></g><g id="fruits" fill="url(#or)"></g></svg>
+      <svg viewBox="0 0 220 220" aria-hidden="true"><image href="img/tree.webp" width="220" height="220"/><g id="fruits"></g></svg>
     </div>
   </section>
 
@@ -161,11 +173,29 @@ input[type=range]{width:100%;accent-color:var(--lamp);height:32px}
     <input type="range" id="sleep" min="4" max="10" step="0.5" aria-label="שעות שינה"></section>
 
   <section class="c4"><div class="head"><h2>לנשום</h2></div><div class="air"><div id="bubble"></div></div><p id="air-text" aria-live="polite"></p>
-    <div class="row" id="breath"><button class="ghost" data-m="1">דקה</button><button class="ghost" data-m="3">3 דקות</button><button class="ghost" data-m="5">5 דקות</button></div></section>
+    <div class="row" id="breath"><button class="ghost" data-m="1">דקה</button><button class="ghost" data-m="3">3 דקות</button><button class="ghost" data-m="5">5 דקות</button></div>
+    <div class="row" id="sounds"><button class="ghost" data-s="crickets" aria-pressed="false">צרצרים</button><button class="ghost" data-s="rain" aria-pressed="false">גשם</button></div></section>
 
   <section class="c4"><div class="head"><h2>מחר בעפולה</h2></div><p id="sky-tomorrow">בודק את התחזית…</p>
     <div class="head" style="margin:24px 0 10px"><h2>התמדה</h2><span class="soft" id="score"></span></div><div id="days" role="img" aria-label="עשרת השבועות האחרונים"></div></section>
+
+  <section class="c5"><div class="head"><h2>היומן שלי מחר</h2></div><ul id="events"></ul></section>
+  <section class="c7"><div class="head"><h2>השבוע שלי</h2><span class="soft">7 הימים האחרונים</span></div><div class="week" id="week"></div><ul id="best"></ul></section>
 </main>
+
+<dialog id="settings" aria-labelledby="set-h"><div class="head"><h2 id="set-h">הגדרות</h2><button class="x" id="close-set" aria-label="סגירה">✕</button></div>
+  <h2>סנכרון בין המכשירים</h2>
+  <div id="signed-in" hidden><p id="who"></p><button class="ghost" id="logout">התנתקות</button></div>
+  <form id="login"><p class="soft">אותו מייל ואותה סיסמה בכל מכשיר, והסימונים יופיעו בכולם.</p>
+    <label for="mail">מייל</label><input class="text" id="mail" type="email" dir="ltr" autocomplete="username" required>
+    <label for="pass">סיסמה (8 תווים לפחות)</label><input class="text" id="pass" type="password" dir="ltr" minlength="8" autocomplete="current-password" required>
+    <div class="row" style="justify-content:flex-start"><button class="pill" value="in">כניסה</button><button class="ghost" value="up">פעם ראשונה, להירשם</button></div></form>
+  <p id="sync-msg" role="status"></p><hr>
+  <label for="remind">תזכורת בוואטסאפ, רק אם נשארו הרגלים לא מסומנים</label><select id="remind"><option value="">בלי תזכורת</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select>
+  <p class="soft" id="remind-note">עובד אחרי שנכנסים לסנכרון.</p>
+  <label for="fx">מזג האוויר בציור</label><select id="fx"><option value="auto">לפי העונה</option><option value="rain">גשם</option><option value="petals">פריחה</option><option value="fireflies">גחליליות</option><option value="leaves">עלים</option><option value="none">בלי</option></select>
+  <label for="cal">קישור ליומן גוגל (מוסבר במדריך)</label><input class="text" id="cal" dir="ltr" placeholder="https://script.google.com/macros/s/…"><p class="soft" id="cal-msg"></p>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id), KEY = 'valley-evening-v1', CUPS = 8;
@@ -177,12 +207,15 @@ const dayKey = (d = new Date(), back = 0) => {
 };
 console.assert(dayKey(new Date(2026, 0, 1, 1)) === '2025-12-31' && dayKey(new Date(2026, 0, 1, 5)) === '2026-01-01', 'dayKey');
 
-const fresh = { name: '', tasks: [], days: {}, habits: ['הליכה', 'קריאה', 'מתיחות', 'שיחה עם המשפחה', 'ארוחה קלה', 'ללמוד משהו חדש', 'לסדר את הבית', 'לישון בזמן'] };
-let S = fresh, canSave = true;
-try { S = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { canSave = false; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch { canSave = false; } };
+const fresh = { u: 0, remind: null, fx: 'auto', cal: '', name: '', tasks: [], days: {}, habits: ['הליכה', 'קריאה', 'מתיחות', 'שיחה עם המשפחה', 'ארוחה קלה', 'ללמוד משהו חדש', 'לסדר את הבית', 'לישון בזמן'] };
+let S = structuredClone(fresh), canSave = true;
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { canSave = false; }
+// כל יום נושא חותמת זמן משלו (u), וכך שני מכשירים לא דורסים זה את זה
+const save = () => { D().u = Date.now(); store(); push(); };
+const saveTop = () => { S.u = Date.now(); store(); push(); };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch { canSave = false; } };
 let today = dayKey(), editing = false;
-const blank = () => ({ h: [], w: 0, s: null, m: null, g: ['', '', ''] });
+const blank = () => ({ u: 0, h: [], w: 0, s: null, m: null, g: ['', '', ''] });
 const D = () => S.days[today] ||= blank();
 const lit = d => S.habits.filter((_, i) => d.h[i]).length;
 const score = d => d ? (lit(d) / S.habits.length + d.w / CUPS + ((d.m !== null) + d.g.some(Boolean)) / 2) / 3 : 0;
@@ -191,17 +224,28 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 /* ציור קבוע */
 $('stars').innerHTML = Array.from({ length: 90 }, (_, i) => `<circle cx="${i * 397 % 1600}" cy="${i * 131 % 235}" r="${1 + i % 3 * .6}" opacity="${.4 + i % 5 * .14}"/>`).join('');
 $('village').innerHTML = S.habits.map((_, i) => {
-  const x = 520 + i * 72, y = 352 + i % 3 * 9, h = 40 + i % 2 * 12;
-  return `<g class="house"><ellipse class="glow" cx="${x + 26}" cy="${y - 8}" rx="60" ry="46" fill="url(#halo)"/><rect x="${x}" y="${y - h + 20}" width="52" height="${h}" fill="var(--wall)"/><path d="M${x - 6} ${y - h + 21}L${x + 26} ${y - h - 4}L${x + 58} ${y - h + 21}Z" fill="#9c4a35"/><rect class="win" x="${x + 8}" y="${y - h + 30}" width="13" height="15" rx="1"/><rect class="win" x="${x + 31}" y="${y - h + 30}" width="13" height="15" rx="1"/></g>`;
+  const x = 500 + i * 74, y = 262 + [14, 0, 22, 4, 26, 8, 20, 2][i], z = 108;
+  return `<g class="house"><ellipse class="glow" cx="${x + 50}" cy="${y + 78}" rx="78" ry="44" fill="url(#halo)"/><image class="off" href="img/house-off.webp" x="${x}" y="${y}" width="${z}" height="${z}"/><image class="on" href="img/house-on.webp" x="${x}" y="${y}" width="${z}" height="${z}"/></g>`;
 }).join('');
-const spots = [[70,60],[125,45],[98,90],[150,95],[50,105],[112,128],[135,75],[82,30],[165,118],[75,130],[108,62],[40,85]];
-$('fruits').innerHTML = spots.map(([x, y]) => `<circle class="fruit" cx="${x}" cy="${y}" r="9"/>`).join('');
+const spots = [[72,72],[128,50],[100,98],[154,100],[52,112],[116,132],[140,78],[92,42],[170,124],[80,134],[112,72],[38,92]];
+$('fruits').innerHTML = spots.map(([x, y]) => `<image class="fruit" href="img/orange.webp" x="${x - 9}" y="${y - 9}" width="20" height="20"/>`).join('');
+$('glass').innerHTML = Array.from({ length: CUPS + 1 }, (_, i) => `<img src="img/glass-${i}.webp" alt="">`).join('');
+
+/* חגים: הדשבורד הוא של הערב, לכן בודקים את התאריך העברי של מחר */
+const heb = d => { const p = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).formatToParts(d), g = t => p.find(x => x.type === t).value; return `${+g('day')} ${g('month')}`; };
+const plus = (d, n) => { const x = new Date(d); x.setHours(12); x.setDate(x.getDate() + n); return x; };
+const candles = d => { for (let n = 1; n <= 8; n++) if (heb(plus(d, 2 - n)) === '25 Kislev') return n; return 0; };
+const holiday = d => { const h = heb(plus(d, 1)); return candles(d) ? 'חנוכה שמח' : /^[12] Tishri$/.test(h) ? 'שנה טובה' : /^(1[5-9]|2[0-2]) Tishri$/.test(h) || /^(1[5-9]|2[01]) Nisan$/.test(h) || h === '6 Sivan' ? 'חג שמח' : /^14 Adar( II)?$/.test(h) ? 'פורים שמח' : ''; };
+console.assert(candles(new Date(2026, 11, 4)) === 1 && candles(new Date(2026, 11, 11)) === 8 && candles(new Date(2026, 11, 12)) === 0, 'candles');
 
 /* תצוגה */
 function scene() {
   const n = lit(D()), night = document.body.classList.contains('night');
   $('hello').textContent = `${night ? 'לילה' : 'ערב'} טוב${S.name ? ', ' + S.name : ''}`;
-  $('lights').textContent = !canSave ? 'הדפדפן חוסם שמירה, הסימונים יימחקו בסגירה' : n === 0 ? 'הכפר מחכה לאור הראשון' : n === S.habits.length ? 'כל הכפר מואר' : n === 1 ? 'בית אחד מואר' : `${n} בתים מוארים`;
+  const base = new Date(Date.now() - 144e5), hol = holiday(base), c = candles(base);
+  $('lights').textContent = (hol ? hol + '. ' : '') + (!canSave ? 'הדפדפן חוסם שמירה, הסימונים יימחקו בסגירה' : n === 0 ? 'הכפר מחכה לאור הראשון' : n === S.habits.length ? 'כל הכפר מואר' : n === 1 ? 'בית אחד מואר' : `${n} בתים מוארים`);
+  $('candles').innerHTML = c ? `<g transform="translate(1110 300)"><path d="M0 60H180M90 60V92M55 94H125" stroke="#c9a04a" stroke-width="7" stroke-linecap="round"/>` + Array.from({ length: 9 }, (_, i) => { const mid = i === 4, k = i > 4 ? 8 - i : 7 - i, x = i * 22.5, y = mid ? 10 : 26, on = mid || k < c; return on ? `<path d="M${x} ${y}V58" stroke="#f4ead2" stroke-width="7"/><circle cx="${x}" cy="${y - 12}" r="24" fill="url(#halo)"/><path class="flame" d="M${x} ${y - 24}q9 13 0 21q-9 -8 0 -21" fill="#fff0b0"/>` : ''; }).join('') + '</g>' : '';
+  week();
   document.querySelectorAll('.house').forEach((h, i) => h.classList.toggle('lit', !!D().h[i]));
   $('score').textContent = `היום ${Math.round(score(D()) * 100)}%`;
   $('days').replaceChildren(...Array.from({ length: 70 }, (_, i) => {
@@ -212,21 +256,21 @@ function scene() {
 function habits() {
   $('edit').textContent = editing ? 'סיום' : 'עריכה';
   $('habits').replaceChildren(...S.habits.map((t, i) => {
-    if (editing) return el('input', { className: 'text', value: t, maxLength: 30, ariaLabel: `הרגל ${i + 1}`, onchange() { S.habits[i] = this.value.trim() || t; save(); } });
+    if (editing) return el('input', { className: 'text', value: t, maxLength: 30, ariaLabel: `הרגל ${i + 1}`, onchange() { S.habits[i] = this.value.trim() || t; saveTop(); } });
     const b = el('button', { className: 'habit', onclick() { D().h[i] = !D().h[i]; save(); b.setAttribute('aria-pressed', D().h[i]); scene(); } });
     b.innerHTML = '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 14L15 4L27 14M6 12V26H24V12M12 26V18H18V26"/></svg>';
     b.append(el('span', { textContent: t })); b.setAttribute('aria-pressed', !!D().h[i]); return b;
   }));
-  if (editing) $('habits').prepend(el('input', { className: 'text', id: 'name', style: 'grid-column:1/-1', value: S.name, maxLength: 20, placeholder: 'איך קוראים לך?', ariaLabel: 'השם שלי', oninput() { S.name = this.value.trim(); save(); scene(); } }));
+  if (editing) $('habits').prepend(el('input', { className: 'text', id: 'name', style: 'grid-column:1/-1', value: S.name, maxLength: 20, placeholder: 'איך קוראים לך?', ariaLabel: 'השם שלי', oninput() { S.name = this.value.trim(); saveTop(); scene(); } }));
 }
-function water() { const w = D().w; $('cups').textContent = `${w} מתוך ${CUPS} כוסות`; $('fill').style.transform = `translateY(${188 - w / CUPS * 160}px)`; $('undrink').disabled = !w; }
+function water() { const w = D().w; $('cups').textContent = `${w} מתוך ${CUPS} כוסות`; [...$('glass').children].forEach((g, i) => g.classList.toggle('on', i === w)); $('undrink').disabled = !w; }
 function tasks() {
   const done = S.tasks.filter(t => t.done).length, all = S.tasks.length;
   $('picked').textContent = all ? `${done} מתוך ${all}` : '';
   document.querySelectorAll('.fruit').forEach((f, i) => f.classList.toggle('on', i < (all ? Math.ceil(done / all * spots.length) : 0)));
   $('list').replaceChildren(...S.tasks.map((t, i) => {
-    const c = el('input', { type: 'checkbox', checked: !!t.done, onchange() { t.done = this.checked ? today : null; save(); tasks(); $('list').children[i].querySelector('input').focus(); } });
-    return el('li', {}, el('label', {}, c, el('span', { textContent: t.t, className: t.done ? 'done' : '' })), el('button', { className: 'x', textContent: '✕', ariaLabel: `למחוק: ${t.t}`, onclick() { S.tasks.splice(i, 1); save(); tasks(); } }));
+    const c = el('input', { type: 'checkbox', checked: !!t.done, onchange() { t.done = this.checked ? today : null; saveTop(); tasks(); $('list').children[i].querySelector('input').focus(); } });
+    return el('li', {}, el('label', {}, c, el('span', { textContent: t.t, className: t.done ? 'done' : '' })), el('button', { className: 'x', textContent: '✕', ariaLabel: `למחוק: ${t.t}`, onclick() { S.tasks.splice(i, 1); saveTop(); tasks(); } }));
   }));
 }
 function mood() {
@@ -246,11 +290,19 @@ function all() {
   S.tasks = S.tasks.filter(t => !t.done || t.done === today); // משימה שלא בוצעה עוברת למחר
   scene(); habits(); water(); tasks(); mood(); sleep();
 }
+function week() {
+  const ks = Array.from({ length: 7 }, (_, i) => dayKey(new Date(), i)), ds = ks.map(k => S.days[k]).filter(d => d?.u !== 0 && d);
+  const avg = f => { const v = ds.map(f).filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
+  const slept = avg(d => d.s), cups = avg(d => d.w), cnt = S.habits.map((t, i) => [t, ds.filter(d => d.h[i]).length]).sort((a, b) => b[1] - a[1]);
+  const num = x => x === null ? 'אין עדיין' : String(Math.round(x * 10) / 10);
+  $('week').replaceChildren(...[[num(slept), 'שעות שינה בממוצע'], [num(cups), 'כוסות מים ביום'], [cnt[0][1] ? cnt[0][0] : 'אין עדיין', 'ההרגל החזק'], [cnt[0][1] ? cnt.at(-1)[0] : 'אין עדיין', 'כדאי לחזק']].map(([a, b]) => el('div', {}, el('b', { textContent: a }), el('span', { className: 'soft', textContent: b }))));
+  $('best').replaceChildren(...ds.flatMap(d => d.g).filter(Boolean).slice(0, 7).map(t => el('li', { textContent: t })));
+}
 function tick() {
   const n = new Date();
   $('time').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
   $('date').textContent = n.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
-  if (dayKey() !== today) { today = dayKey(); all(); weather(); }
+  if (dayKey() !== today) { today = dayKey(); all(); weather(); calendar(); }
 }
 
 /* פעולות */
@@ -260,8 +312,8 @@ $('orb').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventD
 $('edit').onclick = () => { editing = !editing; habits(); };
 $('drink').onclick = () => { D().w = Math.min(CUPS, D().w + 1); save(); water(); scene(); };
 $('undrink').onclick = () => { D().w = Math.max(0, D().w - 1); save(); water(); scene(); };
-$('add').onsubmit = e => { e.preventDefault(); const t = $('new').value.trim(); if (t) { S.tasks.push({ t, done: null }); $('new').value = ''; save(); tasks(); } };
-const setSleep = v => { D().s = v; save(); sleep(); };
+$('add').onsubmit = e => { e.preventDefault(); const t = $('new').value.trim(); if (t) { S.tasks.push({ t, done: null }); $('new').value = ''; saveTop(); tasks(); } };
+const setSleep = v => { D().s = v; save(); sleep(); week(); };
 $('sleep').oninput = e => setSleep(+e.target.value);
 $('dial').onpointerdown = e => { $('dial').setPointerCapture(e.pointerId); drag(e); };
 $('dial').onpointermove = e => { if (e.buttons) drag(e); };
@@ -291,13 +343,136 @@ async function weather() {
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.61&longitude=35.29&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FJerusalem&forecast_days=3');
     if (!r.ok) throw r.status;
     const d = (await r.json()).daily, i = d.time.indexOf(dayKey(new Date(), -1)), c = d.weather_code[i];
+    if (i < 0) throw 'day';
     const t = c === 0 ? 'בהיר' : c < 3 ? 'מעונן חלקית' : c === 3 ? 'מעונן' : c < 50 ? 'ערפל' : c < 70 ? 'גשם' : c < 80 ? 'שלג' : c < 85 ? 'ממטרים' : c < 95 ? 'שלג' : 'סופת רעמים';
     $('sky-tomorrow').replaceChildren(el('b', { textContent: `${Math.round(d.temperature_2m_max[i])}°` }), `${t}, בלילה ${Math.round(d.temperature_2m_min[i])}°. סיכוי לגשם ${d.precipitation_probability_max[i]}%`);
   } catch { $('sky-tomorrow').textContent = 'אין כרגע תחזית. אנסה שוב בעוד דקה.'; setTimeout(weather, 60000); }
 }
 
 const hr = new Date().getHours(); if (hr >= 20 || hr < 5) document.body.classList.add('night');
-tick(); all(); weather(); setInterval(tick, 5000);
+/* סנכרון: Supabase, כל משתמש רואה רק את השורה שלו */
+const SB = 'https://uolmumjhnkznrxdjroox.supabase.co', SBK = 'sb_publishable_baaXNeTWtSDEymkGjWrudA_4HYNqZco', SK = KEY + '-session';
+let sess = null, pushing, busy = false;
+try { sess = JSON.parse(localStorage.getItem(SK)); } catch {}
+const keep = () => { try { sess ? localStorage.setItem(SK, JSON.stringify(sess)) : localStorage.removeItem(SK); } catch {} };
+async function auth(path, body) {
+  const r = await fetch(`${SB}/auth/v1/${path}`, { method: 'POST', headers: { apikey: SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error_code || j.msg || r.status), { status: r.status });
+  if (j.access_token) { sess = { a: j.access_token, r: j.refresh_token, x: Date.now() + j.expires_in * 1000 - 60000, id: j.user.id, mail: j.user.email }; keep(); }
+  return j;
+}
+async function api(method, q, body) {
+  if (Date.now() > sess.x) await auth('token?grant_type=refresh_token', { refresh_token: sess.r });
+  const r = await fetch(`${SB}/rest/v1/evening_state${q}`, { method, headers: { apikey: SBK, Authorization: `Bearer ${sess.a}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: body && JSON.stringify(body) });
+  if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status });
+  return method === 'GET' ? r.json() : null;
+}
+// לכל יום מנצחת הגרסה החדשה יותר; השם, ההרגלים, המשימות וההגדרות הולכים יחד
+const merge = (a, b) => {
+  const top = (b.u || 0) > (a.u || 0) ? b : a, days = { ...a.days };
+  for (const k in b.days) if (!days[k] || (b.days[k].u ?? 1) > (days[k].u ?? 1)) days[k] = b.days[k];
+  return { ...fresh, ...top, days };
+};
+{ const m = merge({ u: 5, name: 'א', days: { x: { u: 9 }, y: { u: 1 } } }, { u: 3, name: 'ב', days: { x: { u: 2 }, y: { u: 4 } } }); console.assert(m.name === 'א' && m.days.x.u === 9 && m.days.y.u === 4, 'merge'); }
+const typing = () => /^(INPUT|SELECT)$/.test(document.activeElement?.tagName) && !['checkbox', 'range'].includes(document.activeElement.type);
+// shortcut: שני מכשירים ששומרים באותה שנייה - האחרון קובע בענן, והשני משלים בסנכרון הבא
+async function pull() {
+  if (!sess || busy || typing() && !$('settings').open) return;
+  busy = true;
+  try {
+    const row = (await api('GET', '?select=data'))[0], before = JSON.stringify(S), remote = row?.data;
+    if (remote) S = merge(S, remote);
+    if (JSON.stringify(S) !== before) { store(); all(); fillSettings(); fx(); }
+    if (!remote || JSON.stringify(merge(remote, S)) !== JSON.stringify(merge(remote, remote))) await api('POST', '', { owner: sess.id, data: S, updated_at: new Date().toISOString() });
+    say('מסונכרן');
+  } catch (e) {
+    if (e.status === 400 || e.status === 401 || e.status === 403) { sess = null; keep(); showSync(); say('צריך להיכנס שוב'); }
+    else say('אין חיבור כרגע. הכול נשמר במכשיר ויעלה כשיחזור.');
+  } finally { busy = false; }
+}
+const push = () => { clearTimeout(pushing); if (sess) pushing = setTimeout(async () => {
+  if (busy) return push();
+  if (!typing()) return pull();
+  busy = true; try { const row = (await api('GET', '?select=data'))[0]; await api('POST', '', { owner: sess.id, data: row ? merge(S, row.data) : S, updated_at: new Date().toISOString() }); say('מסונכרן'); } catch { say('אין חיבור כרגע. הכול נשמר במכשיר ויעלה כשיחזור.'); } finally { busy = false; }
+}, 1500); };
+const say = t => { $('sync-msg').textContent = t; };
+function showSync() { $('login').hidden = !!sess; $('signed-in').hidden = !sess; $('remind-note').hidden = !!sess; $('who').textContent = sess ? `מחובר בתור ${sess.mail}` : ''; }
+$('login').onsubmit = async e => {
+  e.preventDefault(); const up = e.submitter?.value === 'up', email = $('mail').value.trim(), password = $('pass').value; say('רגע…');
+  try {
+    await auth(up ? 'signup' : 'token?grant_type=password', { email, password });
+    if (!sess) return say('נשלח אליך מייל אישור. לוחצים על הקישור שבו, חוזרים לכאן ונכנסים.');
+    const last = localStorage.getItem(KEY + '-user');
+    if (last && last !== sess.id) S = structuredClone(fresh); // חשבון אחר: לא מערבבים נתונים של שני אנשים
+    localStorage.setItem(KEY + '-user', sess.id); $('pass').value = ''; showSync(); all(); await pull();
+  } catch (x) { say({ invalid_credentials: 'המייל או הסיסמה לא נכונים', email_not_confirmed: 'צריך קודם ללחוץ על הקישור במייל האישור', user_already_exists: 'המייל כבר רשום. לוחצים על כניסה', weak_password: 'הסיסמה חלשה מדי', over_email_send_rate_limit: 'נשלחו יותר מדי מיילים. לנסות בעוד שעה' }[x.message] || 'לא הצלחתי להתחבר. לנסות שוב בעוד רגע.'); }
+};
+$('logout').onclick = () => { sess = null; keep(); showSync(); say('התנתקת. הנתונים נשארו במכשיר הזה.'); };
+
+/* הגדרות */
+function fillSettings() { $('remind').value = S.remind ?? ''; $('fx').value = S.fx; if (document.activeElement !== $('cal')) $('cal').value = S.cal; }
+$('open-set').onclick = () => { fillSettings(); showSync(); $('settings').showModal(); };
+$('close-set').onclick = () => $('settings').close();
+$('remind').onchange = e => { S.remind = e.target.value ? +e.target.value : null; saveTop(); };
+$('fx').onchange = e => { S.fx = e.target.value; saveTop(); fx(); };
+$('cal').onchange = e => {
+  const v = e.target.value.trim(), ok = !v || /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?key=[\w-]+$/.test(v);
+  $('cal-msg').textContent = ok ? '' : 'הקישור צריך להתחיל ב-script.google.com ולהסתיים ב-exec?key=...'; if (ok) { S.cal = v; saveTop(); calendar(); }
+};
+
+/* יומן: סקריפט קטן בחשבון הגוגל של המשתמש מחזיר את אירועי מחר */
+async function calendar() {
+  const line = t => $('events').replaceChildren(el('li', { className: 'soft', textContent: t }));
+  if (!S.cal) return line('כדי לראות כאן את הפגישות של מחר, מחברים את היומן בהגדרות.');
+  try {
+    const r = await fetch(`${S.cal}&day=${dayKey(new Date(), -1)}`), list = await r.json();
+    if (!Array.isArray(list)) throw 0;
+    if (!list.length) return line('אין כלום ביומן מחר. יום פנוי.');
+    $('events').replaceChildren(...list.map(x => el('li', {}, el('b', { textContent: x.time || 'כל היום' }), el('span', { textContent: x.title }))));
+  } catch { line('היומן לא ענה. בודקים את הקישור בהגדרות.'); }
+}
+
+/* עונות */
+let raf;
+function fx() {
+  cancelAnimationFrame(raf);
+  const c = $('sky-fx'), x = c.getContext('2d'), m = new Date().getMonth() + 1;
+  const kind = S.fx !== 'auto' ? S.fx : m === 12 || m < 3 ? 'rain' : m < 6 ? 'petals' : m < 9 ? 'fireflies' : 'leaves';
+  c.width = c.clientWidth; c.height = c.clientHeight;
+  if (kind === 'none' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const W = c.width, H = c.height, n = Math.round(W / { rain: 11, petals: 34, fireflies: 45, leaves: 48 }[kind]);
+  const P = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, k: .5 + Math.random() * .5, a: Math.random() * 6 }));
+  const color = { petals: ['#ffd3df', '#ffb7cb'], leaves: ['#d98b2b', '#b9512a'] }[kind];
+  let last = 0;
+  (function draw(t) {
+    raf = requestAnimationFrame(draw); if (t - last < 30) return; last = t; x.clearRect(0, 0, W, H);
+    P.forEach((p, i) => {
+      if (kind === 'rain') { x.strokeStyle = `rgba(205,225,240,${p.k * .38})`; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - 2, p.y + 15 * p.k); x.stroke(); p.y += 15 * p.k; p.x -= 2 * p.k; }
+      else if (kind === 'fireflies') { p.a += .05; p.x += Math.sin(p.a * .7 + i); p.y += Math.cos(p.a * .5 + i) * .6; const y = H * .55 + p.y * .4, g = Math.max(0, Math.sin(p.a)); x.fillStyle = `rgba(255,226,120,${g * .25})`; x.beginPath(); x.arc(p.x, y, 7, 0, 7); x.fill(); x.fillStyle = `rgba(255,240,170,${g})`; x.beginPath(); x.arc(p.x, y, 1.8, 0, 7); x.fill(); }
+      else { p.a += .03; p.y += 1.1 * p.k; p.x += Math.sin(p.a) - .4; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = color[i % 2]; x.beginPath(); x.ellipse(0, 0, 6 * p.k, 3.4 * p.k, 0, 0, 7); x.fill(); x.restore(); }
+      if (p.y > H) { p.y = -10; p.x = Math.random() * W; } if (p.x < -10) p.x = W; if (p.x > W + 10) p.x = 0;
+    });
+  })(0);
+}
+addEventListener('resize', fx); fx();
+
+/* צלילים: מחושבים במכשיר, בלי קבצים */
+let ac, playing = {};
+function sound(kind) {
+  ac ||= new (window.AudioContext || webkitAudioContext)(); ac.resume();
+  const sec = 6, b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0), g = ac.createGain(), src = ac.createBufferSource();
+  if (kind === 'rain') { let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = .93 * l + .07 * w; d[i] = l * 1.6 + w * .035; } const f = ac.sampleRate / 4 | 0; for (let i = 0; i < f; i++) { const k = i / f; d[i] = d[i] * k + d[d.length - f + i] * (1 - k); } src.loopEnd = sec - .25; }
+  else for (const [f, at, gap, v] of [[4300, .2, 1.5, .09], [3900, .8, 2, .06], [4700, .5, 3, .04]]) for (let s0 = at; s0 < sec - .5; s0 += gap) for (let p = 0; p < 3; p++) { const st = (s0 + p * .075) * ac.sampleRate | 0, len = .05 * ac.sampleRate | 0; for (let i = 0; i < len; i++) d[st + i] += Math.sin(2 * Math.PI * f * i / ac.sampleRate) * Math.sin(Math.PI * i / len) * v; }
+  src.buffer = b; src.loop = true; g.gain.value = 0; g.gain.linearRampToValueAtTime(kind === 'rain' ? .5 : .7, ac.currentTime + 1.5); src.connect(g).connect(ac.destination); src.start(); return src;
+}
+$('sounds').onclick = e => { const k = e.target.dataset.s; if (!k) return; if (playing[k]) { playing[k].stop(); delete playing[k]; } else playing[k] = sound(k); e.target.setAttribute('aria-pressed', !!playing[k]); };
+
+
+tick(); all(); weather(); calendar(); setInterval(tick, 5000);
+showSync(); pull(); setInterval(pull, 30000);
+addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
