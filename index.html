@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ערב בעמק">
+<meta name="theme-color" content="#0f1720">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<title>ערב בעמק</title>
+<style>
+:root{
+  --bg:#2b1c1e; --card:#41292a; --line:#6b4643; --text:#fff3e4; --soft:#dcbfae;
+  --lamp:#ffc45c; --lamp-ink:#3a2205; --leaf:#7fa65a; --orange:#f58a25; --water:#6fc3d8;
+  --sky1:#6d3f5b; --sky2:#d9704e; --sky3:#ffc27a; --hill1:#8d4f55; --hill2:#5f3a45; --field:#3f4a30; --wall:#c99a78;
+  --r:20px; --gap:16px; --font:"Segoe UI",Rubik,Arial,sans-serif;
+}
+.night{
+  --bg:#0f1720; --card:#1a2733; --line:#34485a; --text:#eef4f7; --soft:#a9bdca;
+  --sky1:#0a1424; --sky2:#1b3350; --sky3:#35577a; --hill1:#22384d; --hill2:#182a3b; --field:#16271f; --wall:#4d5665;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.45 var(--font);transition:background 1.2s,color 1.2s}
+main{max-width:1280px;margin:auto;padding:var(--gap);display:grid;gap:var(--gap);grid-template-columns:repeat(12,1fr)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+h1{font-size:clamp(30px,4.6vw,56px);font-weight:600;line-height:1.1;margin:0}
+h2{font-size:22px;font-weight:600;margin:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.soft{color:var(--soft);font-size:16px}
+section{background:var(--card);border-radius:var(--r);padding:20px;min-width:0;transition:background 1.2s}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}
+.pill{background:var(--lamp);color:var(--lamp-ink);border-radius:99px;padding:10px 20px;font-weight:600;min-height:44px}
+.ghost{border:1px solid var(--line);border-radius:99px;padding:8px 16px;min-height:44px}
+.text{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 4px;min-height:44px}
+.text::placeholder{color:var(--soft);opacity:.8}
+
+/* scene */
+#scene{padding:0;position:relative;overflow:hidden;height:clamp(300px,33vw,430px)}
+#scene svg{position:absolute;inset:0;width:100%;height:100%}
+#scene svg *{transition:fill 1.2s,stop-color 1.2s,opacity .8s}
+.hello{position:absolute;top:24px;right:28px;text-shadow:0 2px 14px #0007}
+.hello p{margin:6px 0 0}
+.clock{position:absolute;top:24px;left:28px;text-align:left;text-shadow:0 2px 14px #0007}
+.clock b{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+#orb{cursor:pointer;transition:transform 1.4s cubic-bezier(.3,.8,.3,1)}
+.night #orb{transform:translateY(-95px)}
+#sun{opacity:1}#moon,#stars{opacity:0}
+.night #sun{opacity:0}.night #moon,.night #stars{opacity:1}
+.s1{stop-color:var(--sky1)}.s2{stop-color:var(--sky2)}.s3{stop-color:var(--sky3)}
+.win{fill:#2a2228}.glow{opacity:0}
+.lit .win{fill:var(--lamp)}.lit .glow{opacity:.75}
+
+/* habits */
+#habits{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.habit{min-height:104px;border-radius:14px;border:1px solid var(--line);padding:14px;text-align:right;display:flex;flex-direction:column;justify-content:space-between;transition:background .5s,color .5s}
+.habit svg{width:30px;height:30px}
+.habit[aria-pressed=true]{background:var(--lamp);color:var(--lamp-ink);border-color:transparent;font-weight:600}
+#habits .text{grid-column:span 2}
+
+/* water */
+#glass{display:block;margin:auto;height:200px;max-width:100%}
+#fill{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#wave{animation:wave 4s linear infinite}
+@keyframes wave{to{transform:translateX(-80px)}}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+
+/* tasks */
+.tasks{display:grid;grid-template-columns:1fr 210px;gap:18px;align-items:end}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+#list label{flex:1;display:flex;gap:12px;align-items:center;min-height:46px;overflow-wrap:anywhere;cursor:pointer}
+#list input{width:22px;height:22px;accent-color:var(--orange);flex:none}
+.done{text-decoration:line-through;color:var(--soft)}
+.x{min-width:44px;min-height:44px;color:var(--soft)}
+.fruit{transform:scale(0);transform-box:fill-box;transform-origin:50% 0;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.fruit.on{transform:scale(1)}
+
+/* sleep, mood, breath, grid */
+#dial{display:block;width:100%;max-width:280px;margin:auto;touch-action:none;cursor:grab}
+input[type=range]{width:100%;accent-color:var(--lamp);height:32px}
+#moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+#moods button{border-radius:14px;padding:8px 2px;font-size:15px;border:1px solid transparent}
+#moods span{font-size:32px;display:block;line-height:1.2;filter:saturate(.35);opacity:.75}
+#moods [aria-pressed=true]{border-color:var(--lamp)}
+#moods [aria-pressed=true] span{filter:none;opacity:1}
+.air{height:190px;display:grid;place-items:center}
+#bubble{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;transition:transform 4s ease-in-out;background:radial-gradient(circle at 35% 28%,#fff9,transparent 30%),radial-gradient(circle,var(--water),#2f7d95)}
+#air-text{min-height:28px;text-align:center;margin:0}
+#days{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;max-width:230px}
+#days i{aspect-ratio:1;border-radius:4px;background:var(--lamp)}
+#sky-tomorrow{font-size:20px;margin:0}
+#sky-tomorrow b{font-size:44px;font-weight:600;display:block;line-height:1.15}
+
+@media(max-width:900px){.c8,.c7,.c5,.c4{grid-column:span 12}}
+@media(max-width:560px){
+  #habits{grid-template-columns:repeat(2,1fr)}
+  .tasks{grid-template-columns:1fr}.tasks svg{max-width:210px;margin:auto}
+  #scene{height:250px}.hello{top:16px;right:18px}.clock{top:84px;left:auto;right:18px;text-align:right}.clock b{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="scene" class="c12" aria-label="הכפר">
+    <svg viewBox="0 0 1600 430" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop class="s1"/><stop class="s2" offset=".55"/><stop class="s3" offset="1"/></linearGradient>
+        <radialGradient id="halo"><stop stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="moonface" cx=".38" cy=".35"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#bfc9cf"/></radialGradient>
+      </defs>
+      <rect width="1600" height="430" fill="url(#sky)"/>
+      <g id="stars" fill="#fff"></g>
+      <g id="orb" role="button" tabindex="0" aria-label="להחליף בין ערב ללילה">
+        <circle cx="620" cy="205" r="90" fill="url(#halo)"/>
+        <g id="sun"><circle cx="620" cy="205" r="36" fill="#fff0c4"/></g>
+        <g id="moon"><circle cx="620" cy="205" r="34" fill="url(#moonface)"/><g fill="#a5b0b8" opacity=".6"><circle cx="610" cy="196" r="7"/><circle cx="632" cy="212" r="5"/><circle cx="615" cy="220" r="4"/></g></g>
+      </g>
+      <path d="M0 270C140 215 250 180 400 215S640 270 780 225 1010 130 1180 165 1450 245 1600 205V430H0Z" fill="var(--hill1)"/>
+      <path d="M0 315C200 265 350 290 540 305S900 260 1100 275 1430 320 1600 280V430H0Z" fill="var(--hill2)"/>
+      <path d="M0 365C300 335 560 350 800 345S1300 335 1600 360V430H0Z" fill="var(--field)"/>
+      <g id="village"></g>
+      <path d="M0 415C400 385 700 405 1000 398S1400 395 1600 410V430H0Z" fill="#0005"/>
+    </svg>
+    <div class="hello"><h1 id="hello"></h1><p id="lights"></p></div>
+    <div class="clock"><b id="time"></b><span id="date"></span></div>
+  </section>
+
+  <section class="c8"><div class="head"><h2>ההרגלים שלי</h2><button class="ghost" id="edit">עריכה</button></div><div id="habits"></div></section>
+
+  <section class="c4"><div class="head"><h2>מים</h2><span class="soft" id="cups"></span></div>
+    <svg id="glass" viewBox="0 0 160 200" aria-hidden="true">
+      <defs><clipPath id="in"><path d="M27 14H133L121 180Q120 188 112 188H48Q40 188 39 180Z"/></clipPath>
+      <linearGradient id="wg" x2="0" y2="1"><stop stop-color="#a5e3ef"/><stop offset="1" stop-color="#2f86a3"/></linearGradient></defs>
+      <g clip-path="url(#in)"><g id="fill"><path id="wave" d="M0 6Q20 -4 40 6T80 6T120 6T160 6T200 6T240 6V220H0Z" fill="url(#wg)"/></g></g>
+      <path d="M22 8H138L125 182Q124 194 112 194H48Q36 194 35 182Z" fill="#ffffff12" stroke="#ffffff90" stroke-width="3"/>
+      <path d="M38 24L47 170" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+    </svg>
+    <div class="row"><button class="pill" id="drink">שתיתי כוס</button><button class="ghost" id="undrink" aria-label="להוריד כוס">−</button></div>
+  </section>
+
+  <section class="c7"><div class="head"><h2>משימות</h2><span class="soft" id="picked"></span></div>
+    <div class="tasks"><div><ul id="list"></ul>
+      <form id="add" class="row" style="flex-wrap:nowrap"><input class="text" id="new" maxlength="80" placeholder="מה צריך לעשות?" aria-label="משימה חדשה"><button class="pill">הוספה</button></form></div>
+      <svg viewBox="0 0 210 220" aria-hidden="true"><defs><radialGradient id="crown" cx=".35" cy=".3"><stop stop-color="#8db25f"/><stop offset="1" stop-color="#3d6236"/></radialGradient><radialGradient id="or" cx=".35" cy=".3"><stop stop-color="#ffc36b"/><stop offset="1" stop-color="#e06d0d"/></radialGradient></defs>
+        <ellipse cx="105" cy="210" rx="70" ry="7" fill="#0004"/><path d="M94 212Q101 170 96 130H114Q110 170 118 212Z" fill="#7a5238"/>
+        <g fill="url(#crown)"><circle cx="62" cy="100" r="42"/><circle cx="148" cy="100" r="42"/><circle cx="105" cy="118" r="44"/><circle cx="105" cy="60" r="50"/></g><g id="fruits" fill="url(#or)"></g></svg>
+    </div>
+  </section>
+
+  <section class="c5"><div class="head"><h2>איך היה היום?</h2></div><div id="moods"></div>
+    <p class="soft" style="margin:0">שלושה דברים טובים שקרו</p><div id="good"></div></section>
+
+  <section class="c4"><div class="head"><h2>שינה</h2><span class="soft" id="sleep-note"></span></div>
+    <svg id="dial" viewBox="0 0 240 140" aria-hidden="true"><g fill="none" stroke-width="12" stroke-linecap="round"><path d="M210 120A90 90 0 0 0 30 120" stroke="var(--line)"/><path id="arc" d="M210 120A90 90 0 0 0 30 120" stroke="var(--lamp)" pathLength="100"/></g>
+      <circle id="knob" r="17" fill="url(#moonface)"/><text id="hours" x="120" y="112" text-anchor="middle" font-size="46" font-weight="600" fill="currentColor"></text></svg>
+    <input type="range" id="sleep" min="4" max="10" step="0.5" aria-label="שעות שינה"></section>
+
+  <section class="c4"><div class="head"><h2>לנשום</h2></div><div class="air"><div id="bubble"></div></div><p id="air-text" aria-live="polite"></p>
+    <div class="row" id="breath"><button class="ghost" data-m="1">דקה</button><button class="ghost" data-m="3">3 דקות</button><button class="ghost" data-m="5">5 דקות</button></div></section>
+
+  <section class="c4"><div class="head"><h2>מחר בעפולה</h2></div><p id="sky-tomorrow">בודק את התחזית…</p>
+    <div class="head" style="margin:24px 0 10px"><h2>התמדה</h2><span class="soft" id="score"></span></div><div id="days" role="img" aria-label="עשרת השבועות האחרונים"></div></section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id), KEY = 'valley-evening-v1', CUPS = 8;
+const pad = n => String(n).padStart(2, '0');
+// היום מתחלף ב-4 לפנות בוקר, כדי שסימון אחרי חצות ייחשב לאותו ערב
+const dayKey = (d = new Date(), back = 0) => {
+  const x = new Date(d); x.setHours(x.getHours() - 4); x.setDate(x.getDate() - back);
+  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+};
+console.assert(dayKey(new Date(2026, 0, 1, 1)) === '2025-12-31' && dayKey(new Date(2026, 0, 1, 5)) === '2026-01-01', 'dayKey');
+
+const fresh = { name: '', tasks: [], days: {}, habits: ['הליכה', 'קריאה', 'מתיחות', 'שיחה עם המשפחה', 'ארוחה קלה', 'ללמוד משהו חדש', 'לסדר את הבית', 'לישון בזמן'] };
+let S = fresh, canSave = true;
+try { S = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { canSave = false; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch { canSave = false; } };
+let today = dayKey(), editing = false;
+const blank = () => ({ h: [], w: 0, s: null, m: null, g: ['', '', ''] });
+const D = () => S.days[today] ||= blank();
+const lit = d => S.habits.filter((_, i) => d.h[i]).length;
+const score = d => d ? (lit(d) / S.habits.length + d.w / CUPS + ((d.m !== null) + d.g.some(Boolean)) / 2) / 3 : 0;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+/* ציור קבוע */
+$('stars').innerHTML = Array.from({ length: 90 }, (_, i) => `<circle cx="${i * 397 % 1600}" cy="${i * 131 % 235}" r="${1 + i % 3 * .6}" opacity="${.4 + i % 5 * .14}"/>`).join('');
+$('village').innerHTML = S.habits.map((_, i) => {
+  const x = 520 + i * 72, y = 352 + i % 3 * 9, h = 40 + i % 2 * 12;
+  return `<g class="house"><ellipse class="glow" cx="${x + 26}" cy="${y - 8}" rx="60" ry="46" fill="url(#halo)"/><rect x="${x}" y="${y - h + 20}" width="52" height="${h}" fill="var(--wall)"/><path d="M${x - 6} ${y - h + 21}L${x + 26} ${y - h - 4}L${x + 58} ${y - h + 21}Z" fill="#9c4a35"/><rect class="win" x="${x + 8}" y="${y - h + 30}" width="13" height="15" rx="1"/><rect class="win" x="${x + 31}" y="${y - h + 30}" width="13" height="15" rx="1"/></g>`;
+}).join('');
+const spots = [[70,60],[125,45],[98,90],[150,95],[50,105],[112,128],[135,75],[82,30],[165,118],[75,130],[108,62],[40,85]];
+$('fruits').innerHTML = spots.map(([x, y]) => `<circle class="fruit" cx="${x}" cy="${y}" r="9"/>`).join('');
+
+/* תצוגה */
+function scene() {
+  const n = lit(D()), night = document.body.classList.contains('night');
+  $('hello').textContent = `${night ? 'לילה' : 'ערב'} טוב${S.name ? ', ' + S.name : ''}`;
+  $('lights').textContent = !canSave ? 'הדפדפן חוסם שמירה, הסימונים יימחקו בסגירה' : n === 0 ? 'הכפר מחכה לאור הראשון' : n === S.habits.length ? 'כל הכפר מואר' : n === 1 ? 'בית אחד מואר' : `${n} בתים מוארים`;
+  document.querySelectorAll('.house').forEach((h, i) => h.classList.toggle('lit', !!D().h[i]));
+  $('score').textContent = `היום ${Math.round(score(D()) * 100)}%`;
+  $('days').replaceChildren(...Array.from({ length: 70 }, (_, i) => {
+    const k = dayKey(new Date(), 69 - i), v = score(S.days[k]);
+    const c = el('i', { title: `${k.split('-').reverse().join('.')}: ${Math.round(v * 100)}%` }); c.style.opacity = .12 + v * .88; return c;
+  }));
+}
+function habits() {
+  $('edit').textContent = editing ? 'סיום' : 'עריכה';
+  $('habits').replaceChildren(...S.habits.map((t, i) => {
+    if (editing) return el('input', { className: 'text', value: t, maxLength: 30, ariaLabel: `הרגל ${i + 1}`, onchange() { S.habits[i] = this.value.trim() || t; save(); } });
+    const b = el('button', { className: 'habit', onclick() { D().h[i] = !D().h[i]; save(); b.setAttribute('aria-pressed', D().h[i]); scene(); } });
+    b.innerHTML = '<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 14L15 4L27 14M6 12V26H24V12M12 26V18H18V26"/></svg>';
+    b.append(el('span', { textContent: t })); b.setAttribute('aria-pressed', !!D().h[i]); return b;
+  }));
+  if (editing) $('habits').prepend(el('input', { className: 'text', id: 'name', style: 'grid-column:1/-1', value: S.name, maxLength: 20, placeholder: 'איך קוראים לך?', ariaLabel: 'השם שלי', oninput() { S.name = this.value.trim(); save(); scene(); } }));
+}
+function water() { const w = D().w; $('cups').textContent = `${w} מתוך ${CUPS} כוסות`; $('fill').style.transform = `translateY(${188 - w / CUPS * 160}px)`; $('undrink').disabled = !w; }
+function tasks() {
+  const done = S.tasks.filter(t => t.done).length, all = S.tasks.length;
+  $('picked').textContent = all ? `${done} מתוך ${all}` : '';
+  document.querySelectorAll('.fruit').forEach((f, i) => f.classList.toggle('on', i < (all ? Math.ceil(done / all * spots.length) : 0)));
+  $('list').replaceChildren(...S.tasks.map((t, i) => {
+    const c = el('input', { type: 'checkbox', checked: !!t.done, onchange() { t.done = this.checked ? today : null; save(); tasks(); $('list').children[i].querySelector('input').focus(); } });
+    return el('li', {}, el('label', {}, c, el('span', { textContent: t.t, className: t.done ? 'done' : '' })), el('button', { className: 'x', textContent: '✕', ariaLabel: `למחוק: ${t.t}`, onclick() { S.tasks.splice(i, 1); save(); tasks(); } }));
+  }));
+}
+function mood() {
+  $('moods').replaceChildren(...[['😞', 'קשה'], ['😕', 'ככה'], ['😐', 'בסדר'], ['🙂', 'טוב'], ['😄', 'מעולה']].map(([e, t], i) => {
+    const b = el('button', { onclick() { D().m = i; save(); [...$('moods').children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); scene(); } }, el('span', { textContent: e }), t);
+    b.setAttribute('aria-pressed', D().m === i); return b;
+  }));
+  $('good').replaceChildren(...D().g.map((v, i) => el('input', { className: 'text', value: v, maxLength: 120, placeholder: ['משהו קטן שעשה לי טוב', 'מישהו ששמחתי לראות', 'משהו שהצלחתי בו'][i], ariaLabel: `דבר טוב ${i + 1}`, oninput() { D().g[i] = this.value; save(); scene(); } })));
+}
+function sleep() {
+  const v = D().s ?? 7, p = (v - 4) / 6, a = p * Math.PI;
+  $('sleep').value = v; $('hours').textContent = v; $('sleep-note').textContent = D().s === null ? 'גוררים את הירח' : v < 6 ? 'קצת מעט' : v < 7 ? 'כמעט' : 'לילה טוב';
+  $('arc').style.strokeDasharray = `${p * 100} 200`;
+  $('knob').setAttribute('cx', 120 + 90 * Math.cos(a)); $('knob').setAttribute('cy', 120 - 90 * Math.sin(a));
+}
+function all() {
+  S.tasks = S.tasks.filter(t => !t.done || t.done === today); // משימה שלא בוצעה עוברת למחר
+  scene(); habits(); water(); tasks(); mood(); sleep();
+}
+function tick() {
+  const n = new Date();
+  $('time').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  $('date').textContent = n.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (dayKey() !== today) { today = dayKey(); all(); weather(); }
+}
+
+/* פעולות */
+const flip = () => { document.body.classList.toggle('night'); scene(); };
+$('orb').onclick = flip;
+$('orb').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+$('edit').onclick = () => { editing = !editing; habits(); };
+$('drink').onclick = () => { D().w = Math.min(CUPS, D().w + 1); save(); water(); scene(); };
+$('undrink').onclick = () => { D().w = Math.max(0, D().w - 1); save(); water(); scene(); };
+$('add').onsubmit = e => { e.preventDefault(); const t = $('new').value.trim(); if (t) { S.tasks.push({ t, done: null }); $('new').value = ''; save(); tasks(); } };
+const setSleep = v => { D().s = v; save(); sleep(); };
+$('sleep').oninput = e => setSleep(+e.target.value);
+$('dial').onpointerdown = e => { $('dial').setPointerCapture(e.pointerId); drag(e); };
+$('dial').onpointermove = e => { if (e.buttons) drag(e); };
+function drag(e) {
+  const r = $('dial').getBoundingClientRect(), k = 240 / r.width;
+  let a = Math.atan2(120 - (e.clientY - r.top) * k, (e.clientX - r.left) * k - 120);
+  if (a < 0) a = a < -Math.PI / 2 ? Math.PI : 0;
+  setSleep(4 + Math.round(a / Math.PI * 12) / 2);
+}
+let breathing;
+$('breath').onclick = e => {
+  const m = +e.target.dataset.m; if (!m) return;
+  clearInterval(breathing); let t = 0; const end = m * 60;
+  const step = () => {
+    const c = t % 10, left = end - t;
+    if (left <= 0) { clearInterval(breathing); $('bubble').style.transform = ''; $('air-text').textContent = 'יפה. לילה טוב.'; return; }
+    if (c === 0) { $('bubble').style.transitionDuration = '4s'; $('bubble').style.transform = 'scale(1.8)'; $('air-text').textContent = 'לשאוף'; }
+    if (c === 4) { $('bubble').style.transitionDuration = '6s'; $('bubble').style.transform = 'scale(1)'; $('air-text').textContent = 'לנשוף לאט'; }
+    $('bubble').textContent = ''; t++;
+  };
+  step(); breathing = setInterval(step, 1000);
+};
+
+/* תחזית חינמית מ-Open-Meteo, בלי מפתח. נשלח רק המיקום של עפולה */
+async function weather() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.61&longitude=35.29&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FJerusalem&forecast_days=3');
+    if (!r.ok) throw r.status;
+    const d = (await r.json()).daily, i = d.time.indexOf(dayKey(new Date(), -1)), c = d.weather_code[i];
+    const t = c === 0 ? 'בהיר' : c < 3 ? 'מעונן חלקית' : c === 3 ? 'מעונן' : c < 50 ? 'ערפל' : c < 70 ? 'גשם' : c < 80 ? 'שלג' : c < 85 ? 'ממטרים' : c < 95 ? 'שלג' : 'סופת רעמים';
+    $('sky-tomorrow').replaceChildren(el('b', { textContent: `${Math.round(d.temperature_2m_max[i])}°` }), `${t}, בלילה ${Math.round(d.temperature_2m_min[i])}°. סיכוי לגשם ${d.precipitation_probability_max[i]}%`);
+  } catch { $('sky-tomorrow').textContent = 'אין כרגע תחזית. אנסה שוב בעוד דקה.'; setTimeout(weather, 60000); }
+}
+
+const hr = new Date().getHours(); if (hr >= 20 || hr < 5) document.body.classList.add('night');
+tick(); all(); weather(); setInterval(tick, 5000);
+</script>
+</body>
+</html>
